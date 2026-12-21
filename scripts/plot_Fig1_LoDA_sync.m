@@ -5,11 +5,14 @@ addpath(fullfile(projectRoot, 'src', 'LoDA_sync'));
 load(fullfile(projectRoot, 'results', 'LoDA_sync_example.mat'));
 
 %% ===== draw figure =====
-fig = figure;
+fig = figure('Visible', 'off');
 
 row = 4;
 col = 3;
-fig.Position = [100, 100, col*420, row*336]; % each panel=420*336
+% Lock print size for headless/batch export. The original manuscript
+% TIFF was 7120 x 7732 px at 600 dpi (portrait 4x3 panel layout).
+fig.Units = 'inches';
+fig.Position = [1, 1, 7120/600, 7732/600];
 
 tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
 
@@ -114,5 +117,6 @@ set(findall(fig,'Type','axes'), ...
     'LineWidth',1);
 
 %% ===== export figure =====
+drawnow;
 exportgraphics(fig, fullfile(projectRoot, 'figures','Figure_1_LoDA_sync.tif'), 'Resolution', 600);
 close(fig);
