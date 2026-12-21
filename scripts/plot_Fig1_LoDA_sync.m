@@ -1,5 +1,6 @@
 projectRoot = fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(projectRoot, 'src', 'visualization'));
+addpath(fullfile(projectRoot, 'src', 'LoDA_sync'));
 %% ===== Load data =====
 load(fullfile(projectRoot, 'results', 'LoDA_sync_example.mat'));
 
@@ -56,7 +57,7 @@ tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
         plot_LoDA_channel(w_LoDA.chns, w_LoDA.LoDA_channel, 1:10000);
     
     ax8 = nexttile(tl); % r2 matrix from LoDA_channel
-        r2M_LoDA_channel = computePairwiseCorrelationR2(w_LoDA.LoDA_channel,1);
+        r2M_LoDA_channel = w_sync.r2channelPair;
         h8 = plot_r2matrix(w_LoDA.chns, r2M_LoDA_channel);
         title(h8,"Synchrony (r^2) matrix by LoDA-channel");
 
