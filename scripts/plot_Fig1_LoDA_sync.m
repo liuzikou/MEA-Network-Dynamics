@@ -17,7 +17,7 @@ fig.Position = [1, 1, 7120/600, 7732/600];
 tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
 
     ax1=nexttile(tl);% raster plot
-        plot_raster(w_LoDA.chns, w_LoDA.raster, 1:10000);   
+        plot_raster(w_LoDA.chns, w_LoDA.raster, 1:10000);
     ax2=nexttile(tl);% r2 matrix from raster plot
         r2M_raster = computePairwiseCorrelationR2(w_LoDA.raster,1);
         h2 = plot_r2matrix(w_LoDA.chns, r2M_raster);
@@ -115,6 +115,9 @@ set(findall(fig,'Type','axes'), ...
     'FontName','Arial', ...
     'FontSize',10, ...
     'LineWidth',1);
+
+drawnow;
+label_panels({ax1, h2, ax3, ax4, h5, ax6, ax7, h8, h9, ax10, ax11, ax12}, 'A':'L');
 
 %% ===== export figure =====
 drawnow;
