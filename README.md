@@ -54,6 +54,8 @@ run_all_figures
 
 Run these commands on a copy of the repository if the saved results or figures should be kept unchanged. Each analysis or plotting script can also be run on its own from the repository.
 
+These commands regenerate Figures 1–8 and the saved analysis outputs. They do not generate every manuscript table.
+
 ## Input data
 
 The three MAT files contain preprocessed spike-event tables.
@@ -100,7 +102,7 @@ If `r2Raster` or `r2AmpRaster` is missing, run `scripts/example_LoDA_sync.m` bef
 
 ```text
 MEA-Network-Dynamics/
-├── data/                 Input recordings
+├── data/                 Preprocessed spike-event tables
 ├── results/              Saved analysis outputs
 ├── figures/              Official manuscript TIFFs
 ├── scripts/              Analysis and plotting scripts
@@ -109,22 +111,10 @@ MEA-Network-Dynamics/
 └── run_all_figures.m     Redraw the eight figures from results/
 ```
 
-## Reproducibility
-
-The repository can redraw the eight manuscript figures from the saved `results/` files, or recompute those results from the three input recordings in `data/` and then redraw the figures. It does not automatically regenerate every manuscript table.
-
-Figure 6 C–F use a one-way repeated-measures ANOVA across DIV29, DIV32, and DIV35, with Bonferroni correction of the three pairwise comparisons within each metric. The saved tables are `results/statistics/AnalysisDevNB/AnalysisDevNB_summary.csv`, `AnalysisDevNB_anova.csv`, and `AnalysisDevNB_pairwise.csv`.
-
-Figures 3, 5, and 7 compute their displayed tests inside the plotting scripts. Those tests are not written to a separate statistics archive.
-
-Figure 1F uses the unweighted mean of channel MSA values. Well-level MSA in later analyses uses a spike-weighted definition.
-
-Figure 3 grouping, cross-timepoint electrode matching, Figure 4/8 minute windows, and Figure 8 colour limits are unchanged from the saved manuscript analysis.
-
 ## Citation
 
-Citation details will be added when the manuscript and software version are finalized.
+Liu, Z. (2026). *MEA Network Dynamics* (Version 1.1.0-rc.1) [Computer software]. GitHub. https://github.com/liuzikou/MEA-Network-Dynamics/releases/tag/v1.1.0-rc.1
 
 ## License
 
-No license has been specified for this repository.
+The intellectual property in the software belongs to Monash University. No license has been specified for the software, datasets or figures in this repository.
