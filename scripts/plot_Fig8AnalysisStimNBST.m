@@ -4,11 +4,12 @@ addpath(fullfile(projectRoot, 'src', 'visualization'));
 load(fullfile(projectRoot, 'results', 'AnalysisStimNBST.mat'));
 
 %% ===== draw figure =====
-fig = figure;
+fig = figure('Visible', 'off');
 
 row = 4;
 col = 2;
-fig.Position = [100, 100, col*420, row*336]; % each panel=420*336
+fig.Units = 'inches';
+fig.Position = [1, 1, 4854/600, 7566/600];
 
 tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
 
@@ -17,7 +18,7 @@ tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
         [hImg1, M_clean1, ~] = plot_sortcol(M1, ax1, [10 9 8 7]);
         yticklabels(ax1,["Pre1" "Pre2" "Pre3" "Pre4" "Pre5" "Post1" "Post2" "Post3" "Post4" "Post5"]);
         xlabel(ax1,"Channels in networks from 8 wells");
-        title(ax1,"Channel contribution (%) Pre/Post H2O");
+        title(ax1,"Channel contribution (%) Pre/Post Water");
         yline(ax1,5.5,"k","LineWidth",1);
         n1 = 63;% Blue -> White
         t1 = linspace(0, 1, n1)';
@@ -35,7 +36,7 @@ tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
         [hImg2, M_clean2, ~] = plot_sortcol(M2, ax2, [10 9 8 7]);
         yticklabels(ax2,["Pre1" "Pre2" "Pre3" "Pre4" "Pre5" "Post1" "Post2" "Post3" "Post4" "Post5"]);
         xlabel(ax2,"Channels in networks from 8 wells");
-        title(ax2,"Channel contribution (%) Pre/Post 4AP");
+        title(ax2,"Channel contribution (%) Pre/Post 4-AP");
         yline(ax2,5.5,"k","LineWidth",1);
         colormap(ax2,RWB_contribution);
         colorbar(ax2);
@@ -45,7 +46,7 @@ tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
         [hImg3, M_clean3, ~] = plot_sortcol(M3, ax3, [10 9 8 7]);
         yticklabels(ax3,["Pre1" "Pre2" "Pre3" "Pre4" "Pre5" "Post1" "Post2" "Post3" "Post4" "Post5"]);
         xlabel(ax3,"Channels in networks from 8 wells");
-        title(ax3,"Channel sequence Pre/Post H2O");
+        title(ax3,"Channel sequence Pre/Post Water");
         yline(ax3,5.5,"k","LineWidth",1);
         N = 256; % Blue-white-red colormap
         n = N/2;
@@ -61,15 +62,26 @@ tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
         [hImg4, M_clean4, ~] = plot_sortcol(M4, ax4, [10 9 8 7]);
         yticklabels(ax4,["Pre1" "Pre2" "Pre3" "Pre4" "Pre5" "Post1" "Post2" "Post3" "Post4" "Post5"]);
         xlabel(ax4,"Channels in networks from 8 wells");
-        title(ax4,"Channel sequence Pre/Post 4AP");
+        title(ax4,"Channel sequence Pre/Post 4-AP");
         yline(ax4,5.5,"k","LineWidth",1);
         colormap(ax4,RWB_sequence);
         colorbar(ax4);
 
 set([ax1 ax2 ax3 ax4], 'FontName','Arial','FontSize',10,'LineWidth',1);
 
-% %% ===== export figure =====
-exportgraphics(fig, fullfile(projectRoot, 'figures','Figure_8AnalysisStimNBST.tif'), 'Resolution', 600);
+drawnow;
+label_panels({ax1, ax2, ax3, ax4}, 'A':'D', [1 2 5 6]);
+drawnow;
+
+previewDir = fullfile(fileparts(projectRoot), 'Project_records', ...
+    'fig34578_layout_2026-12-22');
+if ~isfolder(previewDir)
+    mkdir(previewDir);
+end
+exportgraphics(fig, fullfile(previewDir, 'candidate_Figure_8AnalysisStimNBST.tif'), ...
+    'Resolution', 600);
+exportgraphics(fig, fullfile(projectRoot, 'figures', 'Figure_8AnalysisStimNBST.tif'), ...
+    'Resolution', 600);
 close(fig);
 
 %% ===== Calculate correlation =====
