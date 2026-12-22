@@ -1,10 +1,13 @@
-function [ax,stats] = plot_column_dotswarm(x, ax)
+function [ax,stats] = plot_column_dotswarm(x, ax, textPos)
 % PLOT_COLUMN_DOTSWARM
 % Stacked dot-swarm (dot matrix) plot for a single column in a given axes.
 %
 % INPUT
-%   x   : Nx1 vector
-%   ax  : (optional) target axes handle (e.g., from nexttile)
+%   x       : Nx1 vector
+%   ax      : (optional) target axes handle (e.g., from nexttile)
+%   textPos : (optional) [x y] normalized stats-text position, top-left.
+%             Default [0.61 0.90]. Normalized units stay valid after the
+%             caller changes YLim.
 %
 % OUTPUT
 %   ax
@@ -28,6 +31,9 @@ function [ax,stats] = plot_column_dotswarm(x, ax)
     %% Target axes (IMPORTANT)
     if nargin < 2 || isempty(ax) || ~isvalid(ax)
         ax = gca;
+    end
+    if nargin < 3 || isempty(textPos)
+        textPos = [0.61, 0.90];
     end
 
     % Do NOT create new figure/axes here
@@ -94,7 +100,11 @@ function [ax,stats] = plot_column_dotswarm(x, ax)
         sprintf('CV = %.2f%%', cv)
         };
 
-    text(ax, 1.25, max(x)*0.95, text_str, ...
+    % Normalized coordinates: independent of YLim, including ranges that
+    % do not start at 0 (e.g. T-half 1850-2000 ms).
+    text(ax, textPos(1), textPos(2), text_str, ...
+        'Units','normalized', ...
+        'HorizontalAlignment','left', ...
         'VerticalAlignment','top', ...
         'FontSize',10);
 

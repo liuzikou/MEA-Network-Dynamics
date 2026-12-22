@@ -2,23 +2,27 @@
 %
 %   hts = label_panels(objs)
 %   hts = label_panels(objs, letters)
+%   hts = label_panels(objs, letters, tiles)
 %
 % INPUT
-%   objs    : cell array of axes or heatmap handles, in letter order
+%   objs    : cell array of axes, heatmap, or nested tiledlayout handles
 %   letters : panel letters, e.g. 'A':'L' (default: A, B, C, ...)
+%   tiles   : optional parent-layout tile indices, one per object.
+%             Use this when a panel spans tiles or is a nested layout.
 %
 % OUTPUT
 %   hts     : annotation handles
 %
 % EXAMPLE
-%   % 4-by-3 tiledlayout, after all panels are drawn:
+%   % Regular 4-by-3 tiledlayout (Figure 1):
 %   label_panels({ax1, h2, ax3, ...}, 'A':'L');
 %
-%   % 2-by-2 figure:
-%   label_panels({ax1, ax2, ax3, ax4});
+%   % Nested layout / spanned tiles (Figure 2):
+%   label_panels({ax1, ax2, ax3, ax4, ax5, tlF, ax8, ax9, ax11, ax12}, ...
+%       'A':'J', [1 2 4 5 6 7 8 9 11 12]);
 %
 % Placement (same rule for every manuscript figure):
-%   x = column plot-box left minus (12 pt letter + 18 pt gap)
+%   x = leftmost plot-box in the column minus (12 pt letter + 18 pt gap)
 %   y = row title baseline (fallback: plot-box top)
 % Letters in one column share x; letters in one row share y.
 %
@@ -28,13 +32,15 @@
 %   FontSize   12
 %   Color      black
 %
-% Call after titles, fonts, and colorbars are finalized. Prefer this
-% over label_panel for any figure with more than one panel.
+% This helper is the manuscript standard for Figures 1-8. Do not place
+% letters by hand or with per-figure pixel offsets. Call it after titles,
+% fonts, and colorbars are finalized. Prefer this over label_panel for
+% any figure with more than one panel.
 
-function hts = label_panels(objs, letters)
+function hts = label_panels(objs, letters, tiles)
 
     if nargin < 1
-        error('label_panels:NotEnoughInputs', 'Usage: label_panels(objs, letters)');
+        error('label_panels:NotEnoughInputs', 'Usage: label_panels(objs, letters, tiles)');
     end
 
     objs = as_cell_(objs);
@@ -46,6 +52,10 @@ function hts = label_panels(objs, letters)
     letters = as_letter_cell_(letters);
     if numel(letters) ~= n
         error('label_panels:SizeMismatch', 'objs and letters must have the same length.');
+    end
+
+    if nargin < 3
+        tiles = [];
     end
 
     for i = 1:n
@@ -65,17 +75,25 @@ function hts = label_panels(objs, letters)
     lefts = zeros(n, 1);
     bottoms = zeros(n, 1);
     heights = zeros(n, 1);
-    tiles = nan(n, 1);
+    tileIdx = nan(n, 1);
     titleBottom = nan(n, 1);
     for i = 1:n
-        [lefts(i), bottoms(i), ~, heights(i)] = inner_in_figure_norm_(objs{i}, fig);
-        tiles(i) = local_tile_index_(objs{i});
+        [lefts(i), bottoms(i), ~, heights(i)] = panel_box_figure_norm_(objs{i}, fig);
+        tileIdx(i) = local_tile_index_(objs{i});
         [~, titleBottom(i)] = title_box_figure_norm_(objs{i}, fig);
     end
     tops = bottoms + heights;
 
-    tl = ancestor(objs{1}, 'matlab.graphics.layout.TiledChartLayout');
-    [rows, cols, nRows, nCols] = infer_panel_grid_(tiles, lefts, tops, tl);
+    if ~isempty(tiles)
+        tiles = tiles(:);
+        if numel(tiles) ~= n
+            error('label_panels:TileSizeMismatch', 'tiles must have one index per object.');
+        end
+        tileIdx = tiles;
+    end
+
+    tl = parent_tiledlayout_(fig, objs{1});
+    [rows, cols, nRows, nCols] = infer_panel_grid_(tileIdx, lefts, tops, tl);
 
     anchorY = tops;
     hasTitle = ~isnan(titleBottom);
@@ -91,7 +109,9 @@ function hts = label_panels(objs, letters)
     rowY = zeros(nRows, 1);
     for c = 1:nCols
         idx = (cols == c);
-        colX(c) = median(lefts(idx)) - xPad;
+        % Use the leftmost plot box in the column so square / axis-image
+        % panels cannot pull letters toward the y-axis of wider plots.
+        colX(c) = min(lefts(idx)) - xPad;
     end
     for r = 1:nRows
         idx = (rows == r);
@@ -138,6 +158,18 @@ function letters = as_letter_cell_(letters)
     else
         error('label_panels:InvalidLetters', 'letters must be a char, string, or cell array.');
     end
+end
+
+function tl = parent_tiledlayout_(fig, obj)
+    tl = [];
+    layouts = findall(fig, 'Type', 'tiledlayout');
+    for k = 1:numel(layouts)
+        if isequal(layouts(k).Parent, fig)
+            tl = layouts(k);
+            return
+        end
+    end
+    tl = ancestor(obj, 'matlab.graphics.layout.TiledChartLayout');
 end
 
 function [rows, cols, nRows, nCols] = infer_panel_grid_(tiles, lefts, tops, tl)
@@ -210,6 +242,27 @@ end
 function [tLeft, tBottom] = title_box_figure_norm_(obj, fig)
     tLeft = NaN;
     tBottom = NaN;
+    figPix = getpixelposition(fig);
+
+    if isa(obj, 'matlab.graphics.layout.TiledChartLayout') ...
+            && isprop(obj, 'Title') && isgraphics(obj.Title) && ~isempty(obj.Title.String)
+        t = obj.Title;
+        layPix = getpixelposition(obj, true);
+        if isprop(t, 'Extent')
+            oldU = t.Units;
+            t.Units = 'pixels';
+            ext = t.Extent;
+            t.Units = oldU;
+            tLeft = (layPix(1) + ext(1)) / figPix(3);
+            tBottom = (layPix(2) + ext(2)) / figPix(4);
+        else
+            % TiledChartLayout titles have no Extent; use the layout top.
+            tLeft = layPix(1) / figPix(3);
+            tBottom = (layPix(2) + layPix(4)) / figPix(4);
+        end
+        return
+    end
+
     ax = panel_axes_(obj);
     if isempty(ax) || ~isprop(ax, 'Title') || ~isgraphics(ax.Title)
         return
@@ -218,7 +271,6 @@ function [tLeft, tBottom] = title_box_figure_norm_(obj, fig)
     if isempty(t.String)
         return
     end
-    figPix = getpixelposition(fig);
     axPix = getpixelposition(ax, true);
     oldU = t.Units;
     t.Units = 'pixels';
@@ -234,6 +286,10 @@ function ax = panel_axes_(obj)
         return
     end
     ax = [];
+    if isa(obj, 'matlab.graphics.layout.TiledChartLayout')
+        ax = top_left_axes_in_layout_(obj);
+        return
+    end
     if isprop(obj, 'NodeChildren')
         ch = obj.NodeChildren;
         for k = 1:numel(ch)
@@ -245,12 +301,41 @@ function ax = panel_axes_(obj)
     end
 end
 
-function [left, bottom, width, height] = inner_in_figure_norm_(obj, fig)
+function ax = top_left_axes_in_layout_(tl)
+    ax = [];
+    kids = findall(tl, 'Type', 'axes');
+    if isempty(kids)
+        return
+    end
+    bestScore = Inf;
+    for k = 1:numel(kids)
+        pix = getpixelposition(kids(k), true);
+        % Prefer the top-most, then left-most axes (figure y grows upward).
+        score = -pix(2) * 1e6 + pix(1);
+        if score < bestScore
+            bestScore = score;
+            ax = kids(k);
+        end
+    end
+end
+
+function [left, bottom, width, height] = panel_box_figure_norm_(obj, fig)
     figPix = getpixelposition(fig);
     if any(figPix(3:4) <= 0)
         error('label_panels:InvalidFigureSize', 'Figure pixel size is invalid.');
     end
-    pix = getpixelposition(obj, true);
+
+    if isa(obj, 'matlab.graphics.layout.TiledChartLayout')
+        ax = top_left_axes_in_layout_(obj);
+        if ~isempty(ax)
+            pix = getpixelposition(ax, true);
+        else
+            pix = getpixelposition(obj, true);
+        end
+    else
+        pix = getpixelposition(obj, true);
+    end
+
     left   = pix(1) / figPix(3);
     bottom = pix(2) / figPix(4);
     width  = pix(3) / figPix(3);
