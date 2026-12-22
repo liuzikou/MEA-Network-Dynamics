@@ -92,11 +92,6 @@ Ratios.T_period = calculateRatio(T_period);
 
 Ratios.sync_mean = calculateRatio(sync_mean);
 
-function ratio = calculateRatio(rows)        
-    columns = rows';
-    ratio = columns(:,[2 4])./columns(:,[1 3]);
-end
-
 %% ===== Save results =====
 resultsDir = fullfile(projectRoot, 'results');
 if ~exist(resultsDir, 'dir')
@@ -105,3 +100,8 @@ end
 
 save(fullfile(resultsDir, 'AnalysisStimSyncNB.mat'), ...
      'Ratios');
+
+function ratio = calculateRatio(rows)
+    columns = rows';
+    ratio = columns(:,[2 4])./columns(:,[1 3]);
+end

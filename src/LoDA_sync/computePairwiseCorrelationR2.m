@@ -17,17 +17,19 @@ function r2 = computePairwiseCorrelationR2(timeSeries_ChByt,outputOption)
     ts_TByCh = timeSeries_ChByt.'; 
 
     %% ---------------------------------------------------------------
-    % 2. Compute Spearman correlation and square to obtain r²
+    % 2. Compute Pearson correlation and square to obtain r²
     %% ---------------------------------------------------------------
-    rMatrix = corr(ts_TByCh, 'Type', "Spearman", 'Rows', 'pairwise');
+    rMatrix = corrcoef(ts_TByCh);
     
     r2Matrix = rMatrix.^2;
 
     if outputOption == 1
-        r2=r2Matrix;
-        elseif outputOption == 2
-        r2=r2Matrix(end,1:end-1);
-        else
+        % Full matrix
+        r2 = r2Matrix;
+    elseif outputOption == 2
+        % Last row vs all previous (e.g., each channel to network)
+        r2 = r2Matrix(end, 1:end-1);
+    else
         error('Invalid output option. Choose 1 or 2.');
     end
 end

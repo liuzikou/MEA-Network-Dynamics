@@ -35,7 +35,8 @@ function ax = plot_MEA4x4(ax, chns, data_chns, plotTitle)
     % --- Plot ---
     imagesc(ax, dataM, 'AlphaData', ~isnan(dataM));
     axis(ax, 'image');
-    set(ax, 'YDir', 'normal');
+    % Match Figure 1L: row 1 (electrodes 11-14) at the top.
+    set(ax, 'YDir', 'reverse');
     set(ax, 'Color', [0.5 0.5 0.5]);
 
     hold(ax, 'on');

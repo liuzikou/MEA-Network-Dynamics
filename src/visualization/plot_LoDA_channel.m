@@ -28,7 +28,7 @@ function plot_LoDA_channel(chns, LoDA_channel,winIdx)
     c.Label.String  = ' LoDA (\muV/ms)';
     c.Label.Rotation = 270;
     c.Label.VerticalAlignment = 'middle';
-    c.Label.Position(1) = c.Label.Position(1) + 0.5;
+    place_colorbar_label(c);
 
     % -------------------- Y-axis: channels --------------------
     ylabel('Channels');

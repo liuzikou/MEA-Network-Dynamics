@@ -5,11 +5,12 @@ load(fullfile(projectRoot, 'results', 'MethodValidationB36wells.mat'));
 load(fullfile(projectRoot, 'results', 'MethodValidationC36wells5min.mat'));
 
 %% ===== draw figure =====
-fig = figure;
+fig = figure('Visible', 'off');
 
 row = 2;
 col = 2;
-fig.Position = [100, 100, col*420, row*336]; % each panel=420*336
+fig.Units = 'inches';
+fig.Position = [1, 1, 4854/600, 3817/600];
 
 tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
     ax1=nexttile(tl);
@@ -35,7 +36,7 @@ tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
         scatter(x2,y2,"filled","MarkerFaceAlpha",0.6);
         ylim([0 5]);
         ylabel("CV% of T-half in each well");
-        xlabel("T-half mean in each well (\muV/ms)");
+        xlabel("T-half mean in each well (ms)");
         yline(mean(y2),"r:");
         text(3500,4.6,"N = 36");
         text(3500,4.2,sprintf("Averaged CV = %.2f %%", mean(y2)));
@@ -80,6 +81,10 @@ set(findall(fig,'Type','axes'), ...
     'FontSize',10, ...
     'LineWidth',1);
 
-% %% ===== export figure =====
-exportgraphics(fig, fullfile(projectRoot, 'figures','Figure_4MethodValidationNB.tif'), 'Resolution', 600);
+drawnow;
+label_panels({ax1, ax2, ax3, ax4}, 'A':'D');
+drawnow;
+
+exportgraphics(fig, fullfile(projectRoot, 'figures', 'Figure_4MethodValidationNB.tif'), ...
+    'Resolution', 600);
 close(fig);

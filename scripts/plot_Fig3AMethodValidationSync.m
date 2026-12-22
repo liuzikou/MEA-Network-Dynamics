@@ -13,11 +13,12 @@ sync_mask = (Channel_Rate_Amp_Sync_624chn(:,3)>0.5);
     nNonSync = sum(~sync_mask);
 
 %% ===== draw figure =====
-fig = figure;
+fig = figure('Visible', 'off');
 
 row = 2;
 col = 2;
-fig.Position = [100, 100, col*420, row*336]; % each panel=420*336
+fig.Units = 'inches';
+fig.Position = [1, 1, 4768/600, 3903/600];
 
 tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
     ax1=nexttile(tl);
@@ -55,6 +56,10 @@ set(findall(fig,'Type','axes'), ...
     'FontSize',10, ...
     'LineWidth',1);
 
-% %% ===== export figure =====
-exportgraphics(fig, fullfile(projectRoot, 'figures','Figure_3MethodValidationSync.tif'), 'Resolution', 600);
+drawnow;
+label_panels({ax1, ax2, ax3, ax4}, 'A':'D');
+drawnow;
+
+exportgraphics(fig, fullfile(projectRoot, 'figures', 'Figure_3MethodValidationSync.tif'), ...
+    'Resolution', 600);
 close(fig);

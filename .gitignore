@@ -32,6 +32,11 @@ codegen/
 # Cloud based storage dotfile
 .MATLABDriveTag
 
+# Development leftovers
+*.tmp
+.DS_Store
+
+
 # buildtool cache folder
 .buildtool/
 

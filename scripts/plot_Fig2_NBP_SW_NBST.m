@@ -5,11 +5,14 @@ load(fullfile(projectRoot, 'results', 'NBP_SW_ST_example.mat'));
 load(fullfile(projectRoot, 'results', 'LoDA_sync_example.mat'));
 
 %% ===== draw figure =====
-fig = figure;
+fig = figure('Visible', 'off');
 
 row = 4;
 col = 3;
-fig.Position = [100, 100, col*420, row*336];
+% Lock print size for headless/batch export. Current Figure 2AC TIFF
+% was 7003 x 7596 px at 600 dpi (portrait 4x3 panel layout).
+fig.Units = 'inches';
+fig.Position = [1, 1, 7003/600, 7596/600];
 
 tl = tiledlayout(fig, row, col, ...
     'TileSpacing','compact', ...
@@ -41,10 +44,10 @@ scatter(ax2, NB_band, ...
 scatter(ax2, NBintv_band, ...
     NBP.cutoff*ones(numel(NBintv_band),1), ...
     "r","|",'MarkerFaceAlpha',0.5);
-ylabel(ax2,"LoDA (\mu/ms)");
+ylabel(ax2,"LoDA (\muV/ms)");
 xlabel(ax2,"Time (s)");
-xticks(0:10000:60000);
-xticklabels(0:10:60);
+xticks(ax2,0:10000:60000);
+xticklabels(ax2,0:10:60);
 hold(ax2,'off')
 
 % ---- second row: tiles 4,5,6
@@ -54,7 +57,7 @@ hold(ax3,'on')
 plot(ax3, SW.meanwave-SW.std,":","Color",[1 0.5 0]);
 plot(ax3, SW.meanwave+SW.std,":","Color",[1 0.5 0]);
 title(ax3,"Stacked waves from NB periods");
-ylabel(ax3,"LoDA (\mu/ms)");
+ylabel(ax3,"LoDA (\muV/ms)");
 xlabel(ax3,"Time (ms)");
 
 Wave_amp = round(SW.Wave_amp_mean,2);
@@ -79,24 +82,59 @@ ylim(ax5,[1850 2000]);
 ylabel(ax5,"T-half (ms)");
 title(ax5,"T-half in each period");
 
-chns=w_LoDA.chns(w_sync.ChannelStatus);
+% ---- F: nested layout spanning tiles 7 and 10
+chn_num = sum(w_sync.ChannelStatus);
+chns = w_LoDA.chns(w_sync.ChannelStatus);
+
+tlF = tiledlayout(tl, chn_num, 1, 'TileSpacing','none', 'Padding','tight');
+tlF.Layout.Tile = 7;
+tlF.Layout.TileSpan = [2 1];
+
+axF = gobjects(chn_num, 1);
+for n = 1:chn_num
+    axF(n) = nexttile(tlF);
+    plot(axF(n), NBST.Waves(n,:));
+    hold(axF(n), 'on');
+    xline(axF(n), NBST.T_half(n), "r:", "Linewidth", 2);
+    xticklabels(axF(n), []);
+    ylim(axF(n), [0 5]);
+    yticks(axF(n), 1:5);
+    text(axF(n), 0.96, 0.5, "Channel "+chns(n), ...
+        'Units','normalized', ...
+        'HorizontalAlignment','right', ...
+        'VerticalAlignment','middle');
+    xline(axF(n), [NBP.lapse NBP.lapse+NBP.NBdur], "k:", "LineWidth", 0.5);
+    hold(axF(n), 'off');
+end
+xticks(axF(end), 0:500:4000);
+xticklabels(axF(end), 0:500:4000);
+title(tlF, "Channel-level stacked waveforms");
+ylabel(tlF, "LoDA (\muV/ms)");
+xlabel(tlF, "Time (ms)");
+
 ax8 = nexttile(tl, 8);
-    pWave_amp = plot_MEA4x4(ax8,chns,NBST.Wave_amp,"Wave-amp (\muV/ms) in each channel");
+    plot_MEA4x4(ax8,chns,NBST.Wave_amp,"Wave-amp (\muV/ms) in each channel");
 
 ax9 = nexttile(tl, 9);
-    pContribution = plot_MEA4x4(ax9, chns,NBST.Contribution,"Channel contribution (%)");
+    plot_MEA4x4(ax9, chns,NBST.Contribution,"Channel contribution (%)");
 
 ax11 = nexttile(tl, 11);
-    pT_half = plot_MEA4x4(ax11,chns,NBST.T_half,"T-half (ms) in each channel");
+    plot_MEA4x4(ax11,chns,NBST.T_half,"T-half (ms) in each channel");
 
 ax12 = nexttile(tl, 12);
-    pSequence = plot_MEA4x4(ax12,chns,NBST.Sequence,"Channel sequence");
+    plot_MEA4x4(ax12,chns,NBST.Sequence,"Channel sequence");
 
 set(findall(fig,'Type','axes'), ...
     'FontName','Arial', ...
     'FontSize',10, ...
     'LineWidth',1);
 
+drawnow;
+label_panels({ax1, ax2, ax3, ax4, ax5, tlF, ax8, ax9, ax11, ax12}, ...
+    'A':'J', [1 2 4 5 6 7 8 9 11 12]);
+
 %% ===== export figure =====
-exportgraphics(fig, fullfile(projectRoot, 'figures','Figure_2AC_NBP_SW_NBST.tif'), 'Resolution', 600);
+drawnow;
+exportgraphics(fig, fullfile(projectRoot, 'figures','Figure_2_NBP_SW_NBST.tif'), ...
+    'Resolution', 600);
 close(fig);

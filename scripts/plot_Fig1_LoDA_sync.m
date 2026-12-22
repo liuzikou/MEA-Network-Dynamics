@@ -1,22 +1,34 @@
 projectRoot = fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(projectRoot, 'src', 'visualization'));
+addpath(fullfile(projectRoot, 'src', 'LoDA_sync'));
 %% ===== Load data =====
-load(fullfile(projectRoot, 'results', 'LoDA_sync_example.mat'));
+exampleFile = fullfile(projectRoot, 'results', 'LoDA_sync_example.mat');
+exampleData = load(exampleFile);
+if ~isfield(exampleData, 'r2Raster') || ~isfield(exampleData, 'r2AmpRaster')
+    error(['LoDA_sync_example.mat is missing r2Raster or r2AmpRaster. ', ...
+        'Run scripts/example_LoDA_sync.m first.']);
+end
+w_LoDA = exampleData.w_LoDA;
+w_sync = exampleData.w_sync;
+r2Raster = exampleData.r2Raster;
+r2AmpRaster = exampleData.r2AmpRaster;
 
 %% ===== draw figure =====
-fig = figure;
+fig = figure('Visible', 'off');
 
 row = 4;
 col = 3;
-fig.Position = [100, 100, col*420, row*336]; % each panel=420*336
+% Lock print size for headless/batch export. The original manuscript
+% TIFF was 7120 x 7732 px at 600 dpi (portrait 4x3 panel layout).
+fig.Units = 'inches';
+fig.Position = [1, 1, 7120/600, 7732/600];
 
 tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
 
     ax1=nexttile(tl);% raster plot
-        plot_raster(w_LoDA.chns, w_LoDA.raster, 1:10000);   
+        plot_raster(w_LoDA.chns, w_LoDA.raster, 1:10000);
     ax2=nexttile(tl);% r2 matrix from raster plot
-        r2M_raster = computePairwiseCorrelationR2(w_LoDA.raster,1);
-        h2 = plot_r2matrix(w_LoDA.chns, r2M_raster);
+        h2 = plot_r2matrix(w_LoDA.chns, r2Raster);
         title(h2,"Synchrony (r^2) matrix by raster plot");
     ax3=nexttile(tl);% mean spike rate bar graph
         MSR_channel = sum(w_LoDA.raster, 2) / 300;
@@ -35,8 +47,7 @@ tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
     ax4=nexttile(tl);% amp_raster plot
         plot_amp_raster(w_LoDA.chns, w_LoDA.amp_raster, 1:10000);
     ax5=nexttile(tl);% r2 matrix from amp_raster
-        r2M_amp_raster = computePairwiseCorrelationR2(w_LoDA.amp_raster,1);
-        h5 = plot_r2matrix(w_LoDA.chns, r2M_amp_raster);
+        h5 = plot_r2matrix(w_LoDA.chns, r2AmpRaster);
         title(h5,"Synchrony (r^2) matrix by amp-raster plot");
     ax6=nexttile(tl);% mean spike amplitude bar graph
         MSA_channel = sum(w_LoDA.amp_raster, 2)./sum(w_LoDA.raster, 2);
@@ -56,7 +67,7 @@ tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
         plot_LoDA_channel(w_LoDA.chns, w_LoDA.LoDA_channel, 1:10000);
     
     ax8 = nexttile(tl); % r2 matrix from LoDA_channel
-        r2M_LoDA_channel = computePairwiseCorrelationR2(w_LoDA.LoDA_channel,1);
+        r2M_LoDA_channel = w_sync.r2channelPair;
         h8 = plot_r2matrix(w_LoDA.chns, r2M_LoDA_channel);
         title(h8,"Synchrony (r^2) matrix by LoDA-channel");
 
@@ -112,6 +123,17 @@ set(findall(fig,'Type','axes'), ...
     'FontSize',10, ...
     'LineWidth',1);
 
+% Heatmaps and later layout updates can reset colorbar labels.
+drawnow;
+cbs = findall(fig, 'Type', 'colorbar');
+for i = 1:numel(cbs)
+    place_colorbar_label(cbs(i));
+end
+
+drawnow;
+label_panels({ax1, h2, ax3, ax4, h5, ax6, ax7, h8, h9, ax10, ax11, ax12}, 'A':'L');
+
 %% ===== export figure =====
+drawnow;
 exportgraphics(fig, fullfile(projectRoot, 'figures','Figure_1_LoDA_sync.tif'), 'Resolution', 600);
 close(fig);

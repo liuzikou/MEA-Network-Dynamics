@@ -1,4 +1,3 @@
-
 % computeT_half  Time index at which cumulative area reaches half total area
 %
 % This function computes, for each wave, the earliest time index at which
@@ -28,7 +27,7 @@ function T_half=computeT_half(wave)
 
     for n = 1:num_channels
         % First time index where cumulative area reaches half
-        idx = find(cumulative_area(:, n) >= half_area(c), 1, "first");
+        idx = find(cumulative_area(:, n) >= half_area(n), 1, "first");
         T_half(n) = idx;
     end
 end
