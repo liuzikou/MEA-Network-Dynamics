@@ -116,13 +116,6 @@ drawnow;
 label_panels({ax1, ax4, ax12, ax5, ax6, ax7, ax2, ax3, ax8, ax10, ax11, ax9}, 'A':'L');
 drawnow;
 
-previewDir = fullfile(fileparts(projectRoot), 'Project_records', ...
-    'fig34578_layout_2026-12-22');
-if ~isfolder(previewDir)
-    mkdir(previewDir);
-end
-exportgraphics(fig, fullfile(previewDir, 'candidate_Figure_7AnalysisStimSyncNB.tif'), ...
-    'Resolution', 600);
 exportgraphics(fig, fullfile(projectRoot, 'figures', 'Figure_7AnalysisStimSyncNB.tif'), ...
     'Resolution', 600);
 close(fig);

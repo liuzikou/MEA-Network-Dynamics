@@ -85,13 +85,6 @@ drawnow;
 label_panels({ax1, ax2, ax3, ax4}, 'A':'D');
 drawnow;
 
-previewDir = fullfile(fileparts(projectRoot), 'Project_records', ...
-    'fig34578_layout_2026-12-22');
-if ~isfolder(previewDir)
-    mkdir(previewDir);
-end
-exportgraphics(fig, fullfile(previewDir, 'candidate_Figure_4MethodValidationNB.tif'), ...
-    'Resolution', 600);
 exportgraphics(fig, fullfile(projectRoot, 'figures', 'Figure_4MethodValidationNB.tif'), ...
     'Resolution', 600);
 close(fig);

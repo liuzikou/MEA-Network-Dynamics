@@ -2,7 +2,16 @@ projectRoot = fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(projectRoot, 'src', 'visualization'));
 addpath(fullfile(projectRoot, 'src', 'LoDA_sync'));
 %% ===== Load data =====
-load(fullfile(projectRoot, 'results', 'LoDA_sync_example.mat'));
+exampleFile = fullfile(projectRoot, 'results', 'LoDA_sync_example.mat');
+exampleData = load(exampleFile);
+if ~isfield(exampleData, 'r2Raster') || ~isfield(exampleData, 'r2AmpRaster')
+    error(['LoDA_sync_example.mat is missing r2Raster or r2AmpRaster. ', ...
+        'Run scripts/example_LoDA_sync.m first.']);
+end
+w_LoDA = exampleData.w_LoDA;
+w_sync = exampleData.w_sync;
+r2Raster = exampleData.r2Raster;
+r2AmpRaster = exampleData.r2AmpRaster;
 
 %% ===== draw figure =====
 fig = figure('Visible', 'off');
@@ -19,8 +28,7 @@ tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
     ax1=nexttile(tl);% raster plot
         plot_raster(w_LoDA.chns, w_LoDA.raster, 1:10000);
     ax2=nexttile(tl);% r2 matrix from raster plot
-        r2M_raster = computePairwiseCorrelationR2(w_LoDA.raster,1);
-        h2 = plot_r2matrix(w_LoDA.chns, r2M_raster);
+        h2 = plot_r2matrix(w_LoDA.chns, r2Raster);
         title(h2,"Synchrony (r^2) matrix by raster plot");
     ax3=nexttile(tl);% mean spike rate bar graph
         MSR_channel = sum(w_LoDA.raster, 2) / 300;
@@ -39,8 +47,7 @@ tl = tiledlayout(fig,row,col,'TileSpacing','compact','Padding','compact');
     ax4=nexttile(tl);% amp_raster plot
         plot_amp_raster(w_LoDA.chns, w_LoDA.amp_raster, 1:10000);
     ax5=nexttile(tl);% r2 matrix from amp_raster
-        r2M_amp_raster = computePairwiseCorrelationR2(w_LoDA.amp_raster,1);
-        h5 = plot_r2matrix(w_LoDA.chns, r2M_amp_raster);
+        h5 = plot_r2matrix(w_LoDA.chns, r2AmpRaster);
         title(h5,"Synchrony (r^2) matrix by amp-raster plot");
     ax6=nexttile(tl);% mean spike amplitude bar graph
         MSA_channel = sum(w_LoDA.amp_raster, 2)./sum(w_LoDA.raster, 2);

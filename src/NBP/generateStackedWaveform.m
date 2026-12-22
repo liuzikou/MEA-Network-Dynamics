@@ -62,21 +62,3 @@ function SW = generateStackedWaveform(LoDA, Period, NB_start, lapse)
     SW.T_half = computeT_half(SW.waves);
     SW.T_half_mean = mean(SW.T_half,"all");
 end
-
-function T_half=computeT_half(wave)
-
-    % Total area for each channel
-    total_area = sum(wave, 1, "omitnan");   % 1 × N
-    half_area  = total_area / 2;
-    % Cumulative area along the time dimension
-    cumulative_area = cumsum(wave, 1, "omitnan");  % T × N
-    % Preallocate output
-    num_channels = size(wave, 2);
-    T_half = NaN(1, num_channels);
-
-    for n = 1:num_channels
-        % First time index where cumulative area reaches half
-        idx = find(cumulative_area(:, n) >= half_area(n), 1, "first");
-        T_half(n) = idx;
-    end
-end
