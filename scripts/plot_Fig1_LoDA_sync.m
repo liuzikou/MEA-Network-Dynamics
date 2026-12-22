@@ -116,6 +116,13 @@ set(findall(fig,'Type','axes'), ...
     'FontSize',10, ...
     'LineWidth',1);
 
+% Heatmaps and later layout updates can reset colorbar labels.
+drawnow;
+cbs = findall(fig, 'Type', 'colorbar');
+for i = 1:numel(cbs)
+    place_colorbar_label(cbs(i));
+end
+
 drawnow;
 label_panels({ax1, h2, ax3, ax4, h5, ax6, ax7, h8, h9, ax10, ax11, ax12}, 'A':'L');
 

@@ -28,7 +28,7 @@ function plot_amp_raster(chns, amp_raster,winIdx)
     c.Label.String  = 'Spike amplitude (\muV)';
     c.Label.Rotation = 270;
     c.Label.VerticalAlignment = 'middle';
-    c.Label.Position(1) = c.Label.Position(1) + 0.5;
+    place_colorbar_label(c);
 
     % -------------------- Y-axis: channels --------------------
     ylabel('Channels');
