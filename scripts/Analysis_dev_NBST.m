@@ -23,6 +23,13 @@ T_half36well3Tp=NaN(3,36);
 Contribution36well3Tp=NaN(3,36*12);
 Sequence36well3Tp=NaN(3,36*12);
 
+DIV = [29 32 35];
+WellID = 1:36;
+NB_dur36well3Tp = NaN(3,36);
+Intv_dur36well3Tp = NaN(3,36);
+T_period36well3Tp = NaN(3,36);
+NB_fraction36well3Tp = NaN(3,36);
+
 for Tp_idx=1:3
     for w_idx=1:36
         idx = (data.WellID == w_idx & data.Timepoint == (Tp_idx+2)); % D29,D32 & D35 here
@@ -46,6 +53,12 @@ for Tp_idx=1:3
 
         Wave_amp36well3Tp(Tp_idx,w_idx) = SW.Wave_amp_mean;
         T_half36well3Tp(Tp_idx,w_idx) = SW.T_half_mean;
+        NB_dur36well3Tp(Tp_idx,w_idx) = NBP.NBdur;
+        Intv_dur36well3Tp(Tp_idx,w_idx) = NBP.Intvdur;
+        T_period36well3Tp(Tp_idx,w_idx) = NBP.Period;
+        if isfinite(NBP.Period) && NBP.Period > 0
+            NB_fraction36well3Tp(Tp_idx,w_idx) = 100 * NBP.NBdur / NBP.Period;
+        end
 
         d=(w_idx-1)*12;
         c = NBST.Contribution(:);
@@ -64,4 +77,6 @@ end
 
 save(fullfile(resultsDir, 'AnalysisDevNB.mat'), ...
      'MSA_NB36well3Tp', 'MSA_Intv36well3Tp','MSR_NB36well3Tp','MSR_Intv36well3Tp', ...
-     'Wave_amp36well3Tp','T_half36well3Tp','Contribution36well3Tp','Sequence36well3Tp');
+     'Wave_amp36well3Tp','T_half36well3Tp','Contribution36well3Tp','Sequence36well3Tp', ...
+     'NB_dur36well3Tp','Intv_dur36well3Tp','T_period36well3Tp','NB_fraction36well3Tp', ...
+     'DIV','WellID');
